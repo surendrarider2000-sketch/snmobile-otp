@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SN Mobile OTP Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 380px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f3f7fb;
+      color: #12232E;
+    }
+    h1.business-name {
+      font-size: 1.4em;
+      text-align: center;
+      color: #fbc531; /* gold accent */
+      margin-bottom: 0.2em;
+    }
+    h2 {
+      color: #0075FF;
+      text-align: center;
+      margin-bottom: 1.5em;
+    }
+    label, input, button, p {
+      display: block;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+    input {
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #fbc531;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-weight: 600;
+      color: #12232E;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #e1aa00;
+    }
+    #step2 {
+      display: none;
+    }
+    #message {
+      text-align: center;
+      font-size: 0.9em;
+      color: #b22222;
+    }
+  </style>
+</head>
+<body>
+
+<h1 class="business-name">SN Mobile Car Interior Decorators & Service</h1>
+<h2>Customer Login</h2>
+
+<div id="step1">
+  <label for="phone">Enter Mobile Number (include country code, e.g. +919876543210):</label>
+  <input type="tel" id="phone" placeholder="+911234567890" />
+  <button id="sendOtpBtn">Send OTP</button>
+</div>
+
+<div id="step2">
+  <label for="otp">Check your SMS for a login link or code.</label>
+  <p>After clicking the link in your SMS, you will be logged in automatically.</p>
+</div>
+
+<p id="message"></p>
+
+<script>
+  // ⬇ Replace with your actual Supabase project details
+  const supabaseUrl = 'https://your-project-ref.supabase.co';
+  const supabaseKey = 'your-public-anon-key';
+  const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+  const sendOtpBtn = document.getElementById('sendOtpBtn');
+  const messageEl = document.getElementById('message');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+
+  sendOtpBtn.addEventListener('click', async () => {
+    const phone = document.getElementById('phone').value.trim();
+    if (!phone.startsWith('+') || phone.length < 10) {
+      messageEl.style.color = 'red';
+      messageEl.textContent = 'Please enter a valid phone number with country code (e.g. +919876543210)';
+      return;
+    }
+    messageEl.style.color = 'black';
+    messageEl.textContent = 'Sending OTP...';
+
+    const { error } = await supabase.auth.signInWithOtp({ phone });
+
+    if (error) {
+      messageEl.style.color = 'red';
+      messageEl.textContent = 'Error sending OTP: ' + error.message;
+    } else {
+      messageEl.style.color = 'green';
+      messageEl.textContent = 'OTP sent! Please check your SMS.';
+      step1.style.display = 'none';
+      step2.style.display = 'block';
+    }
+  });
+</script>
+
+</body>
+</html>
